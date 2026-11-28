@@ -1,16 +1,33 @@
-# Verification record � 28 November 2026
+# Verification record · 28 November 2026
 
-| Check | Result |
+## Local review build
+
+| Test | Observed result |
 |---|---|
-| Node PDF and coordinate regression | Passed. Real compressed PDF objects, inset page margins, centre and opposing corners, GPS outside sheet. Plain PDF, unsupported CRS and inconsistent fourth control rejected. |
-| Independent GDAL read | GDAL recognised sample.pdf as EPSG:4326 and reported a neatline from -2.355 to -2.345 longitude and 50.745 to 50.755 latitude. |
-| Independent writer | GDAL reprojected the practice sheet to a WGS84 GeoTIFF and exported a new ISO geospatial PDF. The TF importer read its control points and inset viewport. GDAL reported two display-font warnings during rasterisation. |
-| Desktop Chromium, 390 � 844 viewport | Passed the real file picker input, PDF rendering, simulated GPS at the centre, named pin write, full browser process close, fresh process with the same profile, map and pin restoration. Asset responses were supplied by the test runner. This run does not establish service-worker cache behaviour. |
-| Normal loopback browser test | Runner provided in browser-test.cjs. Local network policy denied Chromium's connection to the loopback test server. The alternate run above used TF_ASSET_FIXTURE=1. |
-| Static inspection | mcp__rea__analyze_javascript_application, directory mode, summary, selected app.mjs, geo.mjs and sw.js. Three files parsed, 2,523 syntax nodes, zero parse failures, 14 findings. The partial graph retained one request relationship and three timer relationships. Vendored libraries were outside the selected scope. |
-| Independent CI on Ubuntu 24.04 | Passed the default browser test with real service-worker cache, simulated GPS, server stopped and full browser process restart. See [workflow history](https://github.com/TomorrowsForestsAI/planting-maps/actions/workflows/field-pilot.yml). |
-| iPhone Safari / installed home-screen app | Pending physical test. Record exact OS/browser and whether the same map and pin survive force-close in flight mode. |
-| Android Chrome / installed home-screen app | Pending the same physical test. |
-| Real site accuracy and storage | Pending two independent control points, first fix in flight mode, open sky versus canopy, real site PDF labels, low-memory import and device storage pressure. |
+| Import and PDF frame | Node tests parsed compressed PDF objects. The inset frame, centre, opposite corners, axis order and off-sheet rejection passed. A plain PDF, unsupported CRS and warped fourth control were rejected. |
+| Distance and area mathematics | Compared two independent polygons against Python GeographicLib 2.1 on WGS84. Its Dorset reference measured 400.070833071 m around 10,003.541965 m². A Scottish irregular polygon measured 3,636.886899 m around 805,147.349714 m². In these examples the app differed by less than 0.001 m in perimeter and 0.02 m² in area. Tests also covered reversed winding, duplicate line points, crossing boundaries, circle geometry and track timestamps. These checks cover computation on known coordinates. |
+| Real screen input | At a 480 × 950 desktop Chrome viewport, taps on the four corners of the synthetic 100 × 100 m reference returned **1.023 ha, 2.53 acres and 404.5 m perimeter** in the reviewed layout. Pointer placement and zoom affect results. Undoing a misplaced corner, naming and saving succeeded. |
+| Offline standalone | Started the generated HTML offline, placed features, mocked two GPS fixes, saved a distance, circle, area and track, closed the browser process, then reopened it offline with the same profile. All four features returned. No external HTTP requests or page exceptions were observed. |
+| Library and exchange | Passed create/hide/show layer, pin symbol choice, dark/light persistence, Discover filtering, folder filtering and footprint selection. Actual downloads in GeoJSON, KML and GPX each held four named features. The app imported each file, rejected duplicate file bytes on the same sheet, and rejected an off-sheet feature without partially importing the batch. GDAL ogrinfo independently opened all three downloads and reported four features in the GeoJSON/KML layers and four GPX tracks. |
+| Service-worker offline app | Fresh desktop Chrome context reached Ready offline. Disabled network, imported a local PDF, checked a simulated blue GPS dot against the centre, saved a named pin, closed the tab, stopped the HTTP server, and opened a new tab in the same context. The app, sheet and pin returned from storage/cache. |
+| Full process restart with an HTTP origin | The alternate intercepted-asset test passed process restart with the original map and pin. The combined server-stopped plus full persistent-process restart check could not run in this desktop profile. Chrome reported an internal CacheStorage error while opening its persistent disk cache. The standalone-file restart and real service-worker tests above are separate evidence. Earlier public CI covers the earlier pilot only. |
+| Desktop PDF preparation | The synthetic WGS84 UTM zone 30N test passed. Strict EPSG:27700 conversion stopped when OSTN15 was absent. Subsequent tests used the official grid, SHA-256 checked against the PROJ catalogue, with network transformations disabled. Two real single-page EPSG:27700 sheets converted and imported offline. Field data and original client drawings are held outside the repository. |
+| Real-sheet rendering and position | Corrected horizontal stretching in the desktop conversion. At an 850-pixel preview width, image matches around six source points on two sheets lay within 1.12 pixels of their predicted positions. Both map keys remained visible. These are comparisons with the source drawings, not independent ground surveys. |
+| Real-sheet offline workflow | Both original BNG PDFs and their prepared WGS84 versions imported offline. Across six original-sheet controls, the maximum drawing offset at an 850-pixel preview width was 0.332 px. The original-sheet line readouts were 200.7 m and 362.5 m against 201.76 m and 362.71 m references. All four sheets, named pins and saved lines returned after closing the browser tab, stopping the server and reopening offline. A PNG and two single-page image PDFs with no geographic frame were rejected. |
+| Local serving | Opened the localhost app in the user-facing browser and selected the Area tool on the reference sheet. The HTTPS server also returned HTTP 200 to a client that verified the temporary test certificate on loopback. |
+| REA | Called `mcp__rea__analyze_javascript_application` in directory mode with summary detail on field-tools.mjs, measure.mjs, exchange.mjs, read-exchange.mjs, import-features.mjs and footprints.mjs. REA parsed all six, read 25,901 bytes, visited 5,914 syntax-tree nodes, reported 32 findings and zero parse failures. This was static coverage of selected TF code. Runtime behaviour was checked separately. |
 
-The centre of the supplied sheet is inset in page coordinates. A parser that stretches the geographic extent across the whole page fails the corner checks. For release, add rotated/cropped sheets, independent interior controls, legacy encodings and representative UK projected site PDFs. Reproduce anomalies with a public synthetic fixture before attaching anything to an issue.
+The [current code review](CODE-REVIEW.md) also records the forced pin-write failure, direct BNG search, fit controls, updated REA inspection and regression commands.
+
+## Checks for the crew pilot
+
+| Check | Physical iPhone | Physical Android |
+|---|---|---|
+| Install from trusted origin, import a genuine site PDF, fly offline and obtain a first precise fix | Pending | Pending |
+| Independently check two site landmarks in open ground and under canopy | Pending | Pending |
+| Force-close, reopen in flight mode and recover the original PDF, pin, shape and track | Pending | Pending |
+| Long field session, low memory, battery use, file export and storage pressure | Pending | Pending |
+| Locked-screen or background recording | Native implementation needed | Native implementation needed |
+| Direct BNG datum-grid accuracy at surveyed landmarks | Pending | Pending |
+
+Use the [handset run sheet](FIELD-TEST.md). Testing recorded simulated GPS. Physical GNSS and handset behaviour cannot be inferred from these desktop results.

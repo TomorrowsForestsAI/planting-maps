@@ -1,41 +1,48 @@
-<!doctype html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#415D54">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="style.css">
-  <title>Tomorrow’s Forests Maps</title>
-</head>
-<body>
-  <header class="mast"><div class="wrap brand">
-    <img src="tf-logo.png" alt="Tomorrow’s Forests logo" width="55" height="56">
-    <h1>Tomorrow’s Forests <em>Maps</em></h1>
-  </div></header>
-  <main class="wrap">
-    <div class="toolbar">
-      <label class="import"><span aria-hidden="true">＋</span> Import site PDF<input id="file" type="file" accept="application/pdf,.pdf" disabled></label>
-      <label class="library">Saved maps<select id="maps" disabled aria-label="Saved maps"><option value="" disabled selected>Choose a sheet</option></select></label>
-    </div>
-    <div class="desk">
-      <section class="map-panel" aria-labelledby="title">
-        <div class="map-heading"><h2 id="title">Site map</h2><p class="status" id="offline" role="status">Preparing offline files…</p></div>
-        <div id="empty"><img src="woodland.png" alt="Illustration of a fictional woodland with a forest track and stream">
-          <div class="practice"><span>Practice woodland</span><button id="demo" disabled>Open sheet <span aria-hidden="true">↗</span></button></div>
-        </div>
-        <div id="sheet"><canvas id="canvas" hidden></canvas><div id="overlay"></div></div>
-      </section>
-      <aside class="tools">
-        <h2>Field tools</h2>
-        <p id="message" role="status">Import your site PDF or open the practice sheet.</p>
-        <button class="primary" id="gps" disabled><span aria-hidden="true">◎</span> Find my position</button>
-        <div class="pin-form"><label for="name">Pin name</label><input id="name" maxlength="80" placeholder="e.g. North gate"><button class="secondary" id="save" disabled>Save pin at GPS</button></div>
-        <div class="records"><h2>Saved pins</h2><ul id="pins"></ul><span id="pin-empty">No pins on this sheet.</span></div>
-      </aside>
-    </div>
-    <footer><a href="sample.pdf" download>Download practice PDF</a><a href="https://github.com/TomorrowsForestsAI/planting-maps">Field guide &amp; source ↗</a></footer>
-  </main>
-  <script src="pdf-lib.js"></script><script type="module" src="app.mjs"></script>
-</body></html>
+<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121916">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"><title>Tomorrow’s Forests Maps</title></head>
+<body><div class="shell"><header><div class="brand"><img src="tf-logo.png" alt="Tomorrow’s Forests logo"><h1>Tomorrow’s Forests <b>Maps</b></h1></div><button id="theme" class="circle" aria-label="Switch colour theme" title="Switch colour theme" data-icon="sun"></button></header>
+<main>
+<section id="library" class="screen">
+<div class="heading"><h2>Library</h2><span id="offline" class="status">Preparing offline files…</span></div>
+<div class="segments" aria-label="Library section"><button id="maps-tab" aria-pressed="true"><i data-icon="map"></i> Maps</button><button id="layers-tab" aria-pressed="false"><i data-icon="layers"></i> Layers</button></div>
+<div id="map-list"><div class="hero"><div><small>TF PRACTICE SHEET</small><h3>Practice woodland</h3><button class="hero-action" id="demo" disabled>Open map <i data-icon="arrow"></i></button></div><div class="north" aria-hidden="true">N<span>▴</span></div></div>
+<div class="list-heading"><h3>Your maps</h3><span id="count"></span></div>
+<div id="library-filter" hidden><label class="search"><i data-icon="search"></i><input type="search" id="map-search" placeholder="Find a saved site" aria-label="Find a saved site"></label>
+<div class="map-filters"><label>Folder<select id="folder-filter"></select></label><button class="outline" id="footprints-toggle" aria-expanded="false"><i data-icon="map"></i> Sheet overview</button></div>
+<div id="footprints" hidden><div class="list-heading"><h3>Sheet footprints</h3><span>North up</span></div><svg viewBox="0 0 600 240" role="group" aria-label="Select a sheet footprint"></svg></div></div><div id="map-rows"></div></div>
+<div id="layer-list" hidden><div class="list-heading"><h3>Pin layers</h3><button id="new-layer" class="quiet">New layer</button></div><div id="layer-rows"></div></div>
+</section>
+<section id="discover" class="screen" hidden><div class="heading"><h2>Discover</h2></div><label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Search maps or places" aria-label="Search maps or places"></label>
+<div class="list-heading"><h3>TF practice maps</h3><span>Offline collection</span></div><div id="catalogue"></div></section>
+<section id="importer" class="screen" hidden><div class="heading"><button class="circle back" aria-label="Back to library" data-icon="back"></button><h2>Import</h2></div><div class="list-heading"><h3>Available sources</h3></div>
+<label class="row file-row"><i data-icon="folder"></i><span><b>From storage</b><small>Choose a georeferenced site PDF on your device.</small></span><i data-icon="chevron"></i><input id="file" type="file" accept="application/pdf,.pdf" disabled></label>
+<button id="to-discover" class="row"><i data-icon="compass"></i><span><b>From Discover</b><small>Open a bundled TF practice map.</small></span><i data-icon="chevron"></i></button>
+<div class="list-heading"><h3>Recently imported</h3></div><div id="recent"></div><p class="note">Use a single-page site PDF with an embedded WGS84 or British National Grid frame.</p></section>
+<section id="viewer" class="screen" hidden><div class="heading"><button class="circle back" aria-label="Back to library" data-icon="back"></button><h2 id="title">Map</h2><button class="circle" id="view-layers" aria-label="Manage pin layers" data-icon="layers"></button></div>
+<div class="tool-strip" id="field-tools" aria-label="Field tools">
+<button data-tool="pin" aria-pressed="true"><i data-icon="pin"></i>Pin</button>
+<button data-tool="line" aria-pressed="false"><i data-icon="line"></i>Distance</button>
+<button data-tool="area" aria-pressed="false"><i data-icon="area"></i>Area</button>
+<button data-tool="circle" aria-pressed="false"><i data-icon="radius"></i>Circle</button>
+<button data-tool="track" aria-pressed="false"><i data-icon="track"></i>Track</button></div>
+<div class="field"><div class="paper-scroll"><div id="sheet"><canvas id="canvas" hidden></canvas><svg id="draw-overlay" aria-hidden="true" preserveAspectRatio="none"></svg><div id="overlay"></div></div></div>
+<div class="zoom"><button aria-label="Zoom in" id="zoom-in">+</button><button aria-label="Zoom out" id="zoom-out">−</button><button aria-label="Fit sheet" title="Fit sheet" id="zoom-fit" data-icon="fit"></button></div></div>
+<div class="field-bottom"><div id="pin-tools"><div class="actions"><button class="primary" id="gps" disabled><i data-icon="gps"></i>Find my position</button><button class="outline" id="place"><i data-icon="pin"></i> Mark on map</button></div>
+<div class="pin-form"><label>Pin name<input id="name" maxlength="80" placeholder="e.g. North gate"></label><label>Layer<select id="layer-choice"></select></label></div>
+<div id="symbols" aria-label="Pin symbol"></div><button class="primary" id="save" disabled>Save pin at GPS</button></div>
+<div id="measure-tools" hidden><div class="reading"><span id="tool-title"></span><strong id="measure-value" aria-live="polite"></strong><small id="tool-hint"></small></div>
+<div class="pin-form"><label>Feature name<input id="feature-name" maxlength="80" placeholder="e.g. West compartment"></label><label>Layer<select id="feature-layer"></select></label></div>
+<div class="actions"><button class="primary" id="finish-feature">Save measurement</button><button class="outline" id="undo-point">Undo point</button><button class="quiet" id="clear-draft">Clear</button></div></div>
+<label class="search field-search"><i data-icon="search"></i><input type="search" id="feature-search" aria-label="Find a saved pin or feature" placeholder="Find a saved pin or feature"></label>
+<div class="list-heading"><h3>Saved measurements and tracks</h3></div><ul id="features"></ul><span id="feature-empty" class="muted">No measurements on this sheet.</span>
+<div class="list-heading"><h3>Saved pins</h3></div><ul id="pins"></ul><span id="pin-empty">No pins on this sheet.</span>
+<details id="filing"><summary>File this map</summary><div class="pin-form"><label>Folder<input id="map-folder" list="known-folders" placeholder="Unfiled" maxlength="60"></label><datalist id="known-folders"></datalist><button class="outline" id="move-map">Save folder</button></div></details>
+<details id="exchange"><summary>Import or export field data</summary><p class="note">Export includes all layers on this sheet. GPX represents boundaries as closed tracks.</p>
+<div class="actions"><button class="outline" data-format="geojson">GeoJSON</button><button class="outline" data-format="kml">KML</button><button class="outline" data-format="gpx">GPX</button><button class="outline" id="export-map">Original PDF</button></div>
+<div class="pin-form"><label>Import into layer<select id="import-layer"></select></label></div><label class="row file-row"><i data-icon="import"></i><span><b>Import field data</b><small>Choose a GeoJSON, KML or GPX from this sheet.</small></span><input id="feature-file" type="file" accept=".geojson,.json,.kml,.gpx,application/geo+json,application/json,application/gpx+xml,application/vnd.google-earth.kml+xml"></label></details></div></section>
+<p id="message" role="status"></p></main>
+<nav><button id="nav-lib" aria-current="page"><i data-icon="folder"></i>Library</button><button id="nav-dis"><i data-icon="compass"></i>Discover</button></nav>
+<button id="add" class="fab" aria-label="Add map or layer" aria-expanded="false">+</button><div class="menu" id="menu" hidden><button id="import-action"><i data-icon="import"></i>Import map</button><button id="layer-action"><i data-icon="layers"></i>Create layer</button></div>
+<dialog id="layer-dialog"><form method="dialog"><h3>Create pin layer</h3><label>Layer name<input id="layer-name" maxlength="60" required></label><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" value="create">Create layer</button></div></form></dialog></div>
+<script src="pdf-lib.js"></script><script src="proj4.js"></script><script type="module" src="app.mjs"></script></body></html>

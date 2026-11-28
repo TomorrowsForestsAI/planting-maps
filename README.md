@@ -1,43 +1,72 @@
 # Tomorrow’s Forests Maps
 
-Tomorrow's Forests' open-source field mapping pilot for the planting community. Open a georeferenced PDF, see the handset's position and save a named pin while offline. Maps and pins stay on the device.
+An open-source, offline mapping app for planting crews. Bring a georeferenced site PDF, see your GPS position, mark an access gate and measure a compartment in hectares. The app stores sheets and field records on the device. You can use the pilot without an account.
 
-**[Open the phone prototype](https://tomorrowsforestsai.github.io/planting-maps/)** � [Avenza and Millybonkmaps checklist](FEATURES.md) � [Libraries and development stages](ROADMAP.md) � [Test evidence](TESTING.md)
+**[Open the crew pilot](https://tomorrowsforestsai.github.io/planting-maps/) · [Android installation and flight-mode field test](FIELD-TEST.md)**
 
-[Design guide](DESIGN.md)
+## Start on Android
 
-## First field test
+1. While online, open the crew link in **Chrome**. In the three-dot menu choose **Add to home screen**, then **Install** if offered.
+2. Launch **Tomorrow’s Forests Maps** from its icon. In **Library**, wait for **Ready offline**.
+3. Save the original site PDF to the phone. In **Library → + → Import map → From storage**, choose the file. For a desk demonstration, select **Discover → One-hectare field check**.
+4. At a known point inside the site, switch on flight mode, turn Wi-Fi off and keep location services on. Select **Find my position**, allow precise location, name the pin and save it. Close the app and reopen the same icon with both radios still off.
 
-1. Save the site PDF locally in Files on iPhone or Downloads on Android. Use a single-page geospatial PDF with a small rectangular WGS84 frame, as detailed below. Choose two identifiable points with independent known positions, such as a gate and a track junction.
-2. With internet access, open the prototype in Safari on iPhone or Chrome on Android. Use Share  Add to Home Screen on iPhone, or the Chrome menu  Install app / Add to Home screen on Android. Open that icon, then wait for **Ready offline** in this installed instance.
-3. Tap **Import site PDF**, choose the local file and wait for its name and page to appear. Check the map drawing, margins and labels against the original. If import is rejected, record the message.
-4. At the first landmark, enable flight mode, turn Wi-Fi off and leave Location Services enabled. Tap **Find my position** and allow precise location. Wait outdoors for a blue dot. Check the dot against the landmark, note the displayed accuracy and repeat at the second point. A dot outside the sheet produces a message. A stale fix expires after 30 seconds.
-5. At the second point enter **North gate test** (or your landmark name), tap **Save pin at GPS** and wait for the saved message. Note the displayed coordinates.
-6. Close the app from the app switcher. Keep flight mode on. Reopen the same home-screen icon. Pass if the same sheet, rust-coloured pin, name and coordinates return without a download or second import. Tap **Find my position** again to resume live location. Repeat from scratch on the other platform.
-7. For a stronger offline check, import another locally saved supported sheet after disabling both radios. Record device, OS, browser, PDF exporter/CRS, time to first fix, reported accuracy, observed offset at both points and restart outcome. Keep client PDFs and actual site positions out of public issues.
+**Pilot status.** Desktop Chromium tests cover offline import, simulated GPS, on-device persistence, measurements and exports. Two original British National Grid site PDFs passed independent drawing checks. Physical Android and iPhone accuracy, install and force-close tests are outstanding. GPS tracks require the map to remain visible. Export important records before clearing browser data or removing the app. [Verification record](TESTING.md)
 
-**Practice anywhere.** The supplied [practice sheet](sample.pdf) has a centre control at 50.75000, -2.35000. Outside its extent the app should report off-sheet. To generate a sheet centred on your test location, run `node fixture.cjs LATITUDE LONGITUDE practice.pdf` using decimal degrees, then transfer the PDF privately to the phone. The map is synthetic. Use real known landmarks to assess positional accuracy.
+## Field tools
 
-## Supported PDF profile
+| Task | Available in the pilot |
+|---|---|
+| Organise site sheets | Search file names, use folders and open a sheet from its footprint in the overview. |
+| Mark field observations | Save a named GPS or map-tap pin, select a field symbol, and show or hide layers. Search a saved name or layer and jump back to the point. |
+| Measure | Draw a distance, area or circle. Report metres, hectares, acres and perimeter. Undo a vertex before saving. |
+| Record a walk | Record foreground GPS fixes and save the track on the sheet. |
+| Exchange work | Import or export simple GeoJSON, KML and GPX. Download the original PDF. GPX represents area boundaries as closed tracks. |
 
-Single page, one ISO geospatial viewport, rectangular local control points, explicit geographic EPSG:4326, four matching world control points and an approximately affine fit. The pilot limits files to 30 MiB and site extents to 0.15� per axis. These are implementation limits. There is no manual calibration or default site location. Legacy LGIDict, projected BNG/UTM, ambiguous/multiple frames, plain PDFs and inconsistent control points need the production importer. Encrypted files are unsupported.
+## Which PDFs will open?
 
-For a trusted, already georeferenced single-page source in a different CRS, a GIS operator can make a pilot copy using a GDAL installation with PDF read/write support. First run `gdalinfo site.pdf` and verify its CRS, footprint and bounds. Then use new output filenames:
+Use a **single-page geospatial PDF** containing one rectangular ISO viewport and four embedded control points, with an explicit WGS84 (EPSG:4326) or British National Grid (EPSG:27700) reference. The reader checks the four controls against an affine fit. It accepts up to 30 MiB per file and a site spanning up to 0.15° on each axis. The displayed page is rendered up to 2,300 pixels on its longest side.
+
+A screenshot or scanned PDF without geographic control points cannot locate a phone. Request the original GIS export. Some other projected single-frame PDFs can be prepared on a computer with GDAL and PROJ. [Map preparation](ROADMAP.md#prepare-a-projected-pdf)
+
+## Run and test locally
+
+Use Node.js 22 or later. From the repository root:
 
 ```sh
-gdalwarp -t_srs EPSG:4326 site.pdf site-wgs84.tif
-gdal_translate -of PDF -co GEO_ENCODING=ISO32000 site-wgs84.tif site-pilot.pdf
-gdalinfo site-pilot.pdf
+node serve.cjs
 ```
 
-Compare the new PDF at known points before using it on site. Page furniture or layer styling may change. Keep the source PDF. The phone reads the embedded geo-registration of the imported PDF. A print-to-PDF copy can lose it.
+Open **http://localhost:8080/** on that computer. For a portable desktop copy, run `node review-build.cjs ../TF-Maps-Local.html` and open that file in Chrome or Edge. Each origin and standalone file has its own local map storage.
 
-## Developer quick start
+```sh
+node --test test.cjs measure-test.mjs review-test.cjs
+npm install --no-save --no-package-lock playwright@1.56.1
+npx playwright install chromium
+node browser-test.cjs
+node review-browser.cjs
+node review-build.cjs ../TF-Maps-Local.html
+node review-browser.cjs ../TF-Maps-Local.html
+node field-test.cjs ../TF-Maps-Local.html
+```
 
-Clone this repository. With Node.js 22+ run `node --test test.cjs`, then `node serve.cjs` and open http://localhost:8080 on that computer. Browser dependencies are bundled. For phones use the HTTPS link above; a plain HTTP LAN address cannot provide the full location and service-worker workflow. Publish your fork via Settings  Pages  Deploy from a branch  main  /(root). Bump the cache version in sw.js whenever offline assets change.
+Set `CHROMIUM_PATH` to use an existing Chromium executable. The default browser test stops the server and restarts the browser process. See the [test record](TESTING.md) for alternative checks and known test-environment limitations.
 
-For an instrumented browser test, install Playwright in your development environment, run `npx playwright install chromium`, then `node browser-test.cjs`. Set CHROMIUM_PATH if using an existing Chrome installation. Imported PDFs are keyed by a file digest. Reopening or importing identical bytes preserves their pins. Different file versions get separate map records. Clearing site data or uninstalling can remove pilot records. Pin export and backup are planned in stage 4.
+## Project guide
 
-## Contribute
+| Document | What it covers |
+|---|---|
+| [Field test](FIELD-TEST.md) | Install, test at two landmarks and report a handset result. |
+| [Feature checklist](FEATURES.md) | Official Avenza references, iPhone/Android differences, subscription tiers and TF gaps. |
+| [Delivery plan](PARITY.md) | Development stages and the evidence required to close each one. |
+| [Mapping libraries](ROADMAP.md) | PDF georeferencing, datum conversion and desktop map preparation. |
+| [Design](DESIGN.md) | TF branding and field controls. |
+| [Code review](CODE-REVIEW.md) · [Test evidence](TESTING.md) | Fixed issues, repeatable checks and remaining limitations. |
 
-For a bug, include the field-test details above and expected versus observed behaviour. Use synthetic or redistribution-cleared fixtures. For a change, open a pull request, name the roadmap stage, run the relevant tests and record outstanding handset checks. Original code and practice data are under [MIT](LICENSE). The TF logo identifies Tomorrow’s Forests Ltd. The code licence grants no right to represent a fork as an official TF product. Vendored browser libraries retain their own licences and embedded notices; see [third-party notices](THIRD-PARTY.md).
+## Contributing and publishing
+
+For a change, describe the field task, link the relevant delivery stage, and include a reproducible check. Use original or redistribution-cleared fixtures. Keep client site sheets, tracks, precise coordinates and signing keys out of public issues and commits.
+
+The public pilot is a static GitHub Pages site. To prepare an update, include new offline assets in `assets.js`, increment the cache version in `sw.js` when shipped assets change, and run the checks above. After updating `main`, check both **Field pilot checks** and **pages build and deployment** in [Actions](https://github.com/TomorrowsForestsAI/planting-maps/actions). Open the published site in a fresh browser, wait for **Ready offline**, and reopen it with networking disabled before giving the link to a crew.
+
+TF’s original code and practice sheets use the [MIT licence](LICENSE). The TF logo identifies the official project. Bundled software, fonts and the Ordnance Survey transformation grid retain their [third-party notices](THIRD-PARTY.md).

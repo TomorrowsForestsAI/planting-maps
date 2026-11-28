@@ -27,6 +27,21 @@ async function fixture(lat=50.75,lon=-2.35,options={}){
   }
   page.drawCircle({x:240,y:260,size:3});
   page.drawText('Centre control',{x:248,y:265,size:12});
+  if(options.reference){
+    // Half-widths in PDF user units for a local 100 m square centred here.
+    const p=lat*Math.PI/180, e2=0.0066943799901413165;
+    const w=Math.sqrt(1-e2*Math.sin(p)**2), perDegree=Math.PI/180*6378137;
+    const halfX=50*400/(.01*perDegree*Math.cos(p)/w);
+    const halfY=50*400/(.01*perDegree*(1-e2)/w**3);
+    const style={color:rgb(.55,.18,.07)};
+    page.drawRectangle({x:240-halfX,y:260-halfY,width:2*halfX,height:2*halfY,borderWidth:1.5,borderColor:style.color});
+    for(const [label,dx,dy] of [['A',-1,1],['B',1,1],['C',1,-1],['D',-1,-1]]){
+      const x=240+dx*halfX,y=260+dy*halfY;
+      page.drawCircle({x,y,size:2.5,...style});
+      page.drawText(label,{x:x+(dx<0?-11:4),y:y+(dy<0?-10:3),size:10,...style});
+    }
+    page.drawText('A-B-C-D: 100 m sides / 1 hectare',{x:40,y:475,size:12,...style});
+  }
   page.drawText(lat.toFixed(5)+', '+lon.toFixed(5),{x:44,y:30,size:13});
   const s=.005, local=[0,0,0,1,1,1,1,0];
   const geo={Type:'Measure',Subtype:'GEO',Bounds:local,LPTS:local,GPTS:[lat-s,lon-s,lat+s,lon-s,lat+s,lon+s,lat-s,lon+s],GCS:{Type:'GEOGCS',EPSG:4326}};
