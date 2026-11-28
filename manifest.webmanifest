@@ -1,0 +1,16 @@
+{
+  "name": "Planting Maps",
+  "short_name": "Planting Maps",
+  "id": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f2e9",
+  "theme_color": "#284d40",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

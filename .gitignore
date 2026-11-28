@@ -1,0 +1,5 @@
+node_modules/
+*.aux.xml
+site*.pdf
+site*.tif
+practice.pdf

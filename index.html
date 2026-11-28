@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#284d40"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"><title>Planting Maps</title></head>
+<body><main><header><small>TOMORROW’S FORESTS</small><h1>Planting Maps</h1><p id="offline" role="status">Preparing offline files…</p></header>
+<section><label class="import">Import site PDF<input id="file" type="file" accept="application/pdf,.pdf" disabled></label><label>Saved maps <select id="maps" disabled></select></label></section>
+<h2 id="title">Field map</h2><p id="message" role="status">Choose a georeferenced site PDF.</p>
+<div id="sheet"><canvas id="canvas" hidden></canvas><div id="overlay"></div></div>
+<section><button id="gps" disabled>Find my position</button><label>Pin name <input id="name" maxlength="80" placeholder="e.g. North gate"></label><button id="save" disabled>Save pin at GPS</button></section>
+<h2>Saved pins</h2><ul id="pins"></ul><p><a href="sample.pdf" download>Download practice sheet</a> · <a href="https://github.com/TomorrowsForestsAI/planting-maps">Field guide &amp; source</a></p></main>
+<script src="pdf-lib.js"></script><script type="module" src="app.mjs"></script></body></html>
