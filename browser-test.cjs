@@ -29,8 +29,10 @@ const serve=require('./serve.cjs');
       await page.getByText('Ready offline',{exact:true}).waitFor();
       await page.reload(); await ctx.setOffline(true);
     }
+    await page.locator('#file:enabled').waitFor();
     await page.locator('#file').setInputFiles(path.join(__dirname,'sample.pdf'));
     await page.getByRole('heading',{name:'sample.pdf'}).waitFor();
+    if(process.env.TF_PREVIEW_PATH){ await page.evaluate(()=>document.fonts.ready); await page.screenshot({path:process.env.TF_PREVIEW_PATH,fullPage:true}); }
     await page.locator('#gps').click();await page.locator('.live').waitFor();
     const left=parseFloat(await page.locator('.live').evaluate(e=>e.style.left));
     assert.ok(Math.abs(left-50)<.1);

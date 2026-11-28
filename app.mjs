@@ -27,6 +27,7 @@ function marker(point,live,label) {
 }
 function draw(){
   el('overlay').replaceChildren(); el('pins').replaceChildren();
+  el('pin-empty').hidden=pins.length>0;
   for(const pin of pins){
     marker(locate(active.frame,pin.lat,pin.lon),false,pin.name);
     const item=document.createElement('li'); item.textContent=pin.name+' · '+pin.lat.toFixed(6)+', '+pin.lon.toFixed(6); el('pins').append(item);
@@ -37,7 +38,7 @@ async function display(map){
   const url=URL.createObjectURL(map.image), img=new Image();
   try{img.src=url; await img.decode();
     const canvas=el('canvas'); canvas.width=img.width; canvas.height=img.height;
-    canvas.getContext('2d').drawImage(img,0,0); canvas.hidden=false;
+    canvas.getContext('2d').drawImage(img,0,0); canvas.hidden=false; el('empty').hidden=true;
   }finally{URL.revokeObjectURL(url);}
   active=map;
   pins=await tx('pins','readonly',s=>s.index('map').getAll(map.id));
@@ -72,10 +73,15 @@ async function importFile(file){
 }
 async function busy(action){
   resetGPS(); if(active) draw();
-  for(const id of ['file','maps','gps']) el(id).disabled=true;
+  for(const id of ['file','maps','gps','demo']) el(id).disabled=true;
   try{await action();}catch(e){say(e.message); if(active) el('maps').value=active.id;}
-  finally{el('file').disabled=false; el('maps').disabled=!active; el('gps').disabled=!active;}
+  finally{el('file').disabled=false; el('maps').disabled=!active; el('gps').disabled=!active; el('demo').disabled=false;}
 }
+el('demo').onclick=()=>busy(async()=>{
+  const response=await fetch('./sample.pdf');
+  if(!response.ok) throw Error('Could not open the practice sheet.');
+  await importFile(new File([await response.blob()],'Practice woodland.pdf',{type:'application/pdf'}));
+});
 el('file').onchange=()=>{const file=el('file').files[0]; el('file').value=''; if(file) busy(()=>importFile(file));};
 el('maps').onchange=()=>busy(async()=>display(await tx('maps','readonly',s=>s.get(el('maps').value))));
 el('gps').onclick=()=>{
@@ -122,6 +128,7 @@ async function offline(){
   if(installing) installing.addEventListener('statechange',()=>{if(installing.state==='redundant') el('offline').textContent='Offline setup failed. Reopen online to retry.';});
   await navigator.serviceWorker.ready;
   el('offline').textContent='Ready offline';
+  el('offline').dataset.ready='true';
 }
 start().catch(e=>say('Storage unavailable: '+e.message));
 offline().catch(e=>{el('offline').textContent='Offline setup failed: '+e.message;});

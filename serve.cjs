@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const types={'.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.pdf':'application/pdf','.webmanifest':'application/manifest+json'};
+const types={'.ttf':'font/ttf','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.pdf':'application/pdf','.webmanifest':'application/manifest+json'};
 function serve(){
   return http.createServer((req,res)=>{
     const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
