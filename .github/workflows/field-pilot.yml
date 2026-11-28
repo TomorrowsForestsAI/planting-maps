@@ -11,7 +11,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - run: node --test test.cjs
+      - run: node --test test.cjs measure-test.mjs review-test.cjs
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node browser-test.cjs
+      - run: node review-browser.cjs
+      - run: node review-build.cjs "${{ runner.temp }}/tf-field.html"
+      - run: node review-browser.cjs "${{ runner.temp }}/tf-field.html"
+      - run: node field-test.cjs "${{ runner.temp }}/tf-field.html"
