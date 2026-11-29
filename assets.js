@@ -6,6 +6,6 @@ globalThis.TF_ASSETS={
   scripts:['pdf-lib.js','proj4.js'],
   sheets:['sample.pdf','access.pdf','hectare.pdf'],
   images:['woodland.png','valley.png'],
-  shell:['./','index.html','style.css','assets.js','manifest.webmanifest','icon.png','icon-192.png',
+  shell:['./','index.html','crew.html','style.css','assets.js','manifest.webmanifest','icon.png','icon-192.png',
     'tf-logo.png','Inter.ttf','EB-Garamond.ttf','pdf-worker.js']
 };

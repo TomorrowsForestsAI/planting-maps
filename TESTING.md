@@ -2,6 +2,8 @@
 
 ## Published Android crew pilot
 
+**29 November 2026 · Updating an older installation.** Tested the crew link against the actual pin-only release from commit `149caf3`. Desktop Chromium opened the updated viewer with all five tools and recovered the old practice sheet and its named pin. The test also covered an older tab holding the library open, a repeat online visit, an offline reopen and a first visit with empty storage. Run `node crew-upgrade-test.cjs` in a clone containing that commit, with Playwright and Chromium installed.
+
 The [field pilot checks for d39d223](https://github.com/TomorrowsForestsAI/planting-maps/actions/runs/46175243810) passed on GitHub's Ubuntu runner. The service-worker test imported a georeferenced PDF offline, displayed a simulated position, saved a named pin, stopped the server and restarted Chromium offline using the same profile. The original sheet and pin returned. The suite also passed British National Grid, measurements and data exchange checks.
 
 After [deployment](https://github.com/TomorrowsForestsAI/planting-maps/actions/runs/46175243240), an existing desktop Chrome installation opened its saved practice sheet with the updated field tools and showed **Ready offline** in Library. Physical Android installation, real GPS accuracy and a flight-mode restart remain for the crew to record in the [field test](FIELD-TEST.md).

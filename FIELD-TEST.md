@@ -1,12 +1,12 @@
 # Android crew field test
 
-**[Open Tomorrow’s Forests Maps on your phone](https://tomorrowsforestsai.github.io/planting-maps/)**
+**[Open Tomorrow’s Forests Maps on your phone](https://tomorrowsforestsai.github.io/planting-maps/crew.html)**
 
 ## Install before leaving signal
 
 1. Open the link in Android **Chrome**. If you received it in a messaging app, choose **Open in Chrome** first.
 2. In Chrome’s three-dot menu, choose **Add to home screen → Install**. Open the new TF icon and wait for **Ready offline** in **Library**. [Chrome installation guide](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en)
-3. Download the original site PDF into the phone’s local files. Choose **Library → + → Import map → From storage**. Look for **Pin, Distance, Area, Circle and Track** on the open sheet. If you previously installed the older pilot, reopen it while online to pick up the update. Keep existing app data when updating.
+3. Download the original site PDF into the phone’s local files. Choose **Library → + → Import map → From storage**. Look for **Pin, Distance, Area, Circle and Track** on the open sheet. If you see only the old GPS pin form, save any work, then open the crew link above while online in the same browser. It keeps your saved maps and pins. A map previously imported into the localhost demo needs importing once into the public app.
 
 ## Test at the site
 

@@ -2,7 +2,7 @@
 
 An open-source, offline mapping app for planting crews. Bring a georeferenced site PDF, see your GPS position, mark an access gate and measure a compartment in hectares. The app stores sheets and field records on the device. You can use the pilot without an account.
 
-**[Open the crew pilot](https://tomorrowsforestsai.github.io/planting-maps/) · [Android installation and flight-mode field test](FIELD-TEST.md)**
+**[Open the crew pilot](https://tomorrowsforestsai.github.io/planting-maps/crew.html) · [Android installation and flight-mode field test](FIELD-TEST.md)**
 
 ## Start on Android
 
@@ -10,6 +10,8 @@ An open-source, offline mapping app for planting crews. Bring a georeferenced si
 2. Launch **Tomorrow’s Forests Maps** from its icon. In **Library**, wait for **Ready offline**.
 3. Save the original site PDF to the phone. In **Library → + → Import map → From storage**, choose the file. For a desk demonstration, select **Discover → One-hectare field check**.
 4. At a known point inside the site, switch on flight mode, turn Wi-Fi off and keep location services on. Select **Find my position**, allow precise location, name the pin and save it. Close the app and reopen the same icon with both radios still off.
+
+If the screen only offers **Save pin at GPS**, open the crew link above while online in the same browser. It checks for an update before opening your existing library. The current map toolbar has **Pin, Distance, Area, Circle and Track**.
 
 **Pilot status.** Desktop Chromium tests cover offline import, simulated GPS, on-device persistence, measurements and exports. Two original British National Grid site PDFs passed independent drawing checks. Physical Android and iPhone accuracy, install and force-close tests are outstanding. GPS tracks require the map to remain visible. Export important records before clearing browser data or removing the app. [Verification record](TESTING.md)
 

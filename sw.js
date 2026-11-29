@@ -1,5 +1,5 @@
 importScripts('./assets.js');
-const cacheName='tf-planting-maps-v7';
+const cacheName='tf-planting-maps-v8';
 const files=Object.values(self.TF_ASSETS).flat().map(url=>new Request(new URL(url,self.registration.scope),{cache:'reload'}));
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#121916">
+  <title>Open Tomorrow’s Forests Maps</title>
+  <style>
+    body { color-scheme: dark; background: #121916; color: #f3f1e9; font: 1rem/1.5 system-ui, sans-serif; margin: 0; }
+    main { max-width: 32rem; margin: 14vh auto; padding: 1.5rem; }
+    img { width: 3.5rem; height: auto; }
+    h1 { font: 2rem Georgia, serif; }
+    a { color: #a0d4b1; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="tf-logo.png" alt="Tomorrow’s Forests logo">
+    <h1>Tomorrow’s Forests Maps</h1>
+    <p id="status" role="status">Checking for the latest field tools…</p>
+    <a href="./">Open the map app</a>
+  </main>
+  <script>
+    function waitForActivation(worker) {
+      return new Promise((resolve, reject) => {
+        function check() {
+          if (worker.state === 'activated' || worker.state === 'redundant') {
+            worker.removeEventListener('statechange', check);
+            if (worker.state === 'activated') resolve();
+            else reject(new Error('Installation did not finish.'));
+          }
+        }
+        worker.addEventListener('statechange', check);
+        check();
+      });
+    }
+
+    async function openPilot() {
+      if (!navigator.onLine || !('serviceWorker' in navigator)) {
+        location.replace('./');
+        return;
+      }
+      // This entry point also opens on phones still controlled by the pin-only pilot.
+      const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      if (!registration.installing && !registration.waiting) await registration.update();
+      const worker = registration.installing || registration.waiting || registration.active;
+      if (!worker) throw new Error('The map app is unavailable.');
+      await waitForActivation(worker);
+      location.replace('./');
+    }
+
+    openPilot().catch(() => {
+      document.getElementById('status').textContent =
+        'The update could not finish. Reopen this link with signal to try again, or open your saved version below.';
+    });
+  </script>
+</body>
+</html>
